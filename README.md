@@ -4,7 +4,21 @@
 
 ## 部署
 
-准备 Node.js 22、一个 Cloudflare 账户和两个同主域的 HTTPS 子域名。下方以 `feishu-worker.example.com` 和 `feishu.example.com` 为例。为目标账户创建具有 Workers Scripts 和 D1 编辑权限的 API Token。
+[![部署到 Cloudflare Workers](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https%3A%2F%2Fgithub.com%2Fwangling-miao%2Ffeishu-mcp-worker)
+
+准备两个同主域的 HTTPS 子域名，例如 `feishu-worker.example.com` 和 `feishu.example.com`。点击按钮后，在 Cloudflare 向导中创建 Worker 和 D1，设置 `PUBLIC_ORIGIN` 为 Worker 地址，`WEB_ORIGIN` 为 Pages 地址。
+
+分别运行下面的命令生成两个随机值，填入 `ADMIN_PASSWORD` 和 `DATA_KEY`。
+
+```sh
+node -p "require('node:crypto').randomBytes(32).toString('base64url')"
+```
+
+部署后，在 Worker 的 **Settings → Domains & Routes** 添加 `PUBLIC_ORIGIN` 对应的自定义域名，并按 [Pages 部署说明](https://github.com/wangling-miao/feishu-mcp-pages#部署) 部署管理界面。管理员用户名是 `wangling`。
+
+### 命令行部署
+
+使用 Node.js 22，并为目标 Cloudflare 账户创建具有 Workers Scripts 和 D1 编辑权限的 API Token。脚本会初始化 D1、部署 Worker 并绑定自定义域名。
 
 | 变量 | 值 |
 | --- | --- |
@@ -19,11 +33,11 @@
 
 ```sh
 npm ci
-npm run deploy
+npm run deploy:custom-domain
 curl --fail https://feishu-worker.example.com/health
 ```
 
-脚本会初始化 D1、部署 Worker 并绑定 Worker 自定义域名。首次部署时，从终端显示的本地文件中读取管理员 `wangling` 的随机密码。随后按 [Pages 部署说明](https://github.com/wangling-miao/feishu-mcp-pages#部署) 部署管理界面。
+首次通过命令行部署时，从终端显示的本地文件中读取管理员的随机密码。
 
 ## 连接飞书
 
@@ -46,7 +60,7 @@ curl --fail https://feishu-worker.example.com/health
 
 ## 更新和维护
 
-- 更新部署时，使用原来的 `FEISHU_PROJECT_NAME` 再运行 `npm run deploy`。
+- 通过 Cloudflare 向导部署的项目随生产分支更新。命令行部署的项目使用原来的 `FEISHU_PROJECT_NAME` 重新执行 `npm run deploy:custom-domain`。
 - 在 Worker 的 **Settings → Variables and Secrets** 修改 `ADMIN_PASSWORD`，再使用新密码登录。升级时保留 `DATA_KEY`，以便读取已有飞书凭证。
 - 运行 `npm test` 执行集成测试，或运行 `npm run build` 生成 `dist/worker.js`。
 

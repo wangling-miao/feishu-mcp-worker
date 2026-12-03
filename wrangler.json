@@ -1,0 +1,18 @@
+{
+  "name": "feishu-mcp",
+  "main": "dist/worker.js",
+  "compatibility_date": "2025-11-25",
+  "keep_vars": true,
+  "vars": {
+    "PUBLIC_ORIGIN": "https://feishu-worker.example.com",
+    "WEB_ORIGIN": "https://feishu.example.com"
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "feishu-mcp",
+      "database_id": "00000000-0000-0000-0000-000000000000"
+    }
+  ],
+  "triggers": { "crons": ["23 * * * *"] }
+}

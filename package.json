@@ -9,10 +9,19 @@
   "scripts": {
     "build": "node scripts/build.mjs",
     "test": "node --test",
-    "deploy": "node scripts/deploy.mjs"
+    "deploy": "node scripts/deploy-from-config.mjs",
+    "deploy:custom-domain": "node scripts/deploy.mjs"
   },
   "devDependencies": {
     "esbuild": "0.25.12"
   },
-  "license": "MIT"
+  "license": "MIT",
+  "cloudflare": {
+    "bindings": {
+      "PUBLIC_ORIGIN": { "description": "HTTPS address of the Worker, such as https://feishu-worker.example.com." },
+      "WEB_ORIGIN": { "description": "HTTPS address of the Pages site, such as https://feishu.example.com." },
+      "ADMIN_PASSWORD": { "description": "A random password for the wangling administrator." },
+      "DATA_KEY": { "description": "A separate random 32-byte key encoded as base64url." }
+    }
+  }
 }
